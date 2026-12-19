@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Caramujinho: O Berço do Mar</title>
 <meta name="claude:search" content="Jogo de plataforma e exploração 2D no navegador, no estilo metroidvania: um caramujo recém-nascido, depois de ver tubarões devorarem a família, explora o fundo de um mar gigante, ataca com uma rabada da cauda e devora o que derrota pra matar a fome e ganhar poderes. Tem o Berço, o Mar Calmo com peixes, uma parede pra quebrar e uma água-viva gigante como chefão. Tem música eletrônica, modo fácil e botões de toque para celular.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Caramujinho">
+<meta name="theme-color" content="#020c12">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Caramujinho%3A%20O%20Ber%C3%A7o%20do%20Mar%22%2C%22short_name%22%3A%22Caramujinho%22%2C%22display%22%3A%22fullscreen%22%2C%22orientation%22%3A%22landscape%22%2C%22background_color%22%3A%22%23020c12%22%2C%22theme_color%22%3A%22%23020c12%22%7D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;700&display=swap" rel="stylesheet">
@@ -29,19 +35,22 @@ h1 small{display:block;font-size:.45em;color:var(--sea);text-shadow:0 0 14px rgb
 #skip{position:absolute;right:10px;bottom:10px;font:700 14px Rubik,sans-serif;min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--sea);background:rgba(2,16,24,.7);color:var(--ink);cursor:pointer}
 #top{position:absolute;top:6px;right:6px;display:flex;gap:6px}
 #top button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(2,16,24,.55);color:var(--ink);font:700 15px Rubik,sans-serif;cursor:pointer}
-#pad{display:none;width:100%;justify-content:space-between;align-items:flex-end;padding:10px 14px;gap:10px}
+#pad{display:none;width:100%;justify-content:flex-end;align-items:flex-end;padding:10px 14px}
+#pad.left{justify-content:flex-start}
 #pad.below{display:flex}
-#pad.over{display:flex;position:fixed;left:0;right:0;bottom:0;padding:10px max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));opacity:.6;pointer-events:none}
-#pad.over .side{pointer-events:auto}
-.side{display:flex;gap:10px;align-items:flex-end}
-.side.r{display:grid;grid-template-columns:auto auto;gap:10px}
-#pad button{width:66px;height:66px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:var(--ink);font:700 12px Rubik,sans-serif;touch-action:none;padding:0}
+#pad.over{display:flex;position:fixed;left:0;right:0;bottom:0;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));opacity:.6;pointer-events:none}
+#pad.over .cluster{pointer-events:auto}
+.cluster{display:grid;grid-template-columns:repeat(3,auto);gap:8px;align-items:center;justify-items:center}
+#pad button{width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:var(--ink);font:700 11px Rubik,sans-serif;touch-action:none;padding:0}
 #pad button.on{background:rgba(255,195,92,.45);border-color:var(--acc)}
 #pad button[data-k=atk]{border-color:var(--acc)}
 #pad button[data-k=jump]{border-color:var(--sea)}
 #pad button[data-k=eat]{border-color:var(--pk)}
+#pad button[data-k=left],#pad button[data-k=right]{font-size:16px}
 #pad button.lock{opacity:.3}
-@media (max-height:420px){#pad button{width:58px;height:58px}}
+#bSide{display:none}
+body.touch #bSide{display:block}
+@media (max-height:420px){#pad button{width:54px;height:54px}.cluster{gap:6px}}
 </style>
 </head>
 <body>
@@ -49,7 +58,7 @@ h1 small{display:block;font-size:.45em;color:var(--sea);text-shadow:0 0 14px rgb
   <div id="wrap">
     <canvas id="c" aria-label="Jogo Caramujinho: O Berço do Mar"></canvas>
     <button id="skip" hidden>Pular ▶</button>
-    <div id="top"><button id="bMute" aria-label="Som ligado ou desligado">♪</button><button id="bPause" aria-label="Pausar">II</button></div>
+    <div id="top"><button id="bSide" aria-label="Trocar o lado dos controles">⇄</button><button id="bMute" aria-label="Som ligado ou desligado">♪</button><button id="bPause" aria-label="Pausar">II</button></div>
     <div id="ov" class="show">
       <div class="card">
         <h1 id="ovT">Caramujinho<small>O Berço do Mar</small></h1>
@@ -60,8 +69,7 @@ h1 small{display:block;font-size:.45em;color:var(--sea);text-shadow:0 0 14px rgb
     </div>
   </div>
   <div id="pad">
-    <div class="side l"><button data-k="left" aria-label="Esquerda">◀</button><button data-k="right" aria-label="Direita">▶</button></div>
-    <div class="side r"><button data-k="eat">COMER</button><button data-k="dash" class="lock">JATO</button><button data-k="atk">RABADA</button><button data-k="jump">PULO</button></div>
+    <div class="cluster"><button data-k="eat">COMER</button><button data-k="dash" class="lock">JATO</button><button data-k="atk">RABADA</button><button data-k="left" aria-label="Esquerda">◀</button><button data-k="right" aria-label="Direita">▶</button><button data-k="jump">PULO</button></div>
   </div>
 </div>
 <script>
@@ -70,10 +78,12 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const wrap=document.getElementById('wrap'),pad=document.getElementById('pad'),ov=document.getElementById('ov');
 const ovT=document.getElementById('ovT'),msgEl=document.getElementById('msg'),btnsEl=document.getElementById('btns'),helpEl=document.getElementById('help');
 const bPause=document.getElementById('bPause'),bMute=document.getElementById('bMute'),skipBtn=document.getElementById('skip'),dashBtn=pad.querySelector('[data-k=dash]');
-const W=640,H=360,WW=4300,WH=1000,GRAV=1300,FLOOR=600,AX=3540,AR=4260,MC=1880;
+let W=640;const H=360,WW=4300,WH=1000,GRAV=1300,FLOOR=600,AX=3540,AR=4260,MC=1880;
 let S=2,touch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 let state='menu',paused=false,easy=false,time=0,playT=0,hitstop=0,shakeT=0,shakeM=0,cutT=0;
 const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let side='right';try{side=localStorage.getItem('caramujinho-lado')||'right'}catch(_){}
+const app=document.getElementById('app');
 const ov2=(a,b)=>a[0]<b[0]+b[2]&&a[0]+a[2]>b[0]&&a[1]<b[1]+b[3]&&a[1]+a[3]>b[1];
 
 /* ---------- mundo: Berço (x 0 a 1880) e Mar Calmo (x 1880 em diante) ---------- */
@@ -110,16 +120,24 @@ const solids=()=>{const a=SOL.slice();if(wallHp>0)a.push(WALLR);else if(gateClos
 
 /* ---------- layout ---------- */
 function layout(){
-  const vw=innerWidth,vh=innerHeight,portrait=vh>vw*1.05;
-  const padH=(touch&&portrait)?Math.min(230,vh*.36):0;
-  const w=Math.min(vw,(vh-padH)*16/9),h=w*9/16;
+  document.body.classList.toggle('touch',touch);
+  const cs=getComputedStyle(app),px=k=>parseFloat(cs[k])||0;
+  const vw=innerWidth-px('paddingLeft')-px('paddingRight'),vh=innerHeight-px('paddingTop')-px('paddingBottom'),portrait=vh>vw*1.05;
+  const padH=(touch&&portrait)?Math.min(220,vh*.36):0;
+  const aw=vw,ah=vh-padH;
+  // na horizontal o jogo estica pra encher a tela toda (até 2,2 por 1)
+  W=Math.round(clamp(H*aw/ah,560,800));
+  let w=Math.min(aw,ah*W/H),h=w*H/W;
   wrap.style.width=w+'px';wrap.style.height=h+'px';
-  pad.className=touch?(portrait?'below':'over'):'';
+  pad.className=(touch?(portrait?'below':'over'):'')+(side==='left'?' left':'');
   S=Math.max(1,Math.min(3,Math.ceil(w/W*(devicePixelRatio||1))));
   cv.width=W*S;cv.height=H*S;
-  helpEl.textContent=touch?'◀ ▶ andam · PULO · RABADA ataca com a cauda · COMER devora o inimigo vencido · JATO funciona depois de comer um peixe':'← → andar · Z ou Espaço pula · X dá a rabada · E ou ↓ come · C é o jato (depois de comer um peixe) · P pausa';
+  const ios=/iP(hone|od|ad)/.test(navigator.userAgent)&&!navigator.standalone;
+  helpEl.textContent=touch?('Botões: ◀ ▶ andam · PULO · RABADA ataca · COMER devora o inimigo vencido · JATO depois de comer um peixe · ⇄ troca o lado dos botões.'+(ios?' Pra tela cheia no iPhone: Compartilhar e Adicionar à Tela de Início.':'')):'← → andar · Z ou Espaço pula · X dá a rabada · E ou ↓ come · C é o jato (depois de comer um peixe) · P pausa';
 }
-addEventListener('resize',layout);
+addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));if(window.visualViewport)visualViewport.addEventListener('resize',layout);
+function goFull(){if(!touch)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement){try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(_){}}try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(_){}}
+document.getElementById('bSide').onclick=()=>{side=side==='right'?'left':'right';try{localStorage.setItem('caramujinho-lado',side)}catch(_){}layout()};
 
 /* ---------- áudio ---------- */
 let AC=null,master,mus,sfxG,NB,muted=false;
@@ -255,7 +273,7 @@ function hud(s,t){toast={s,t:t||3}}
 function panel(title,sub,msg,buttons){
   ovT.innerHTML='';ovT.append(title);if(sub){const sm=document.createElement('small');sm.textContent=sub;ovT.append(sm)}
   msgEl.textContent=msg;btnsEl.innerHTML='';
-  buttons.forEach(([l,fn,alt])=>{const b=document.createElement('button');b.textContent=l;if(alt)b.className='alt';b.onclick=()=>{initAudio();fn()};btnsEl.append(b)});
+  buttons.forEach(([l,fn,alt])=>{const b=document.createElement('button');b.textContent=l;if(alt)b.className='alt';b.onclick=()=>{initAudio();goFull();fn()};btnsEl.append(b)});
   ov.classList.add('show');setTimeout(()=>{const b=btnsEl.querySelector('button');if(b)b.focus()},40);
 }
 function hidePanel(){ov.classList.remove('show')}
@@ -325,7 +343,8 @@ function drawCut(){
   g.addColorStop(0,dark?'#08334a':'#0b4a63');g.addColorStop(1,'#03121c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const x=i*150-40,a=.05+.02*Math.sin(time+i);ctx.fillStyle=`rgba(160,230,255,${a})`;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+60,0);ctx.lineTo(x+190,H);ctx.lineTo(x+80,H);ctx.fill()}ctx.restore();
   ctx.fillStyle='#0f2531';ctx.fillRect(0,300,W,60);ctx.fillStyle='#24485a';ctx.fillRect(0,300,W,4);
-  for(let i=0;i<14;i++){const x=20+i*47;ctx.strokeStyle=i%2?'#1f6b52':'#2c8a5e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,300);for(let k=1;k<=5;k++)ctx.lineTo(x+Math.sin(time*1.6+i+k*.7)*k*2,300-k*10-(i%3)*5);ctx.stroke()}
+  for(let i=0;i<Math.ceil(W/47);i++){const x=20+i*47;ctx.strokeStyle=i%2?'#1f6b52':'#2c8a5e';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,300);for(let k=1;k<=5;k++)ctx.lineTo(x+Math.sin(time*1.6+i+k*.7)*k*2,300-k*10-(i%3)*5);ctx.stroke()}
+  ctx.save();ctx.translate(Math.round((W-640)/2),0);
   // família
   const eggs=[[300,6.6],[318,6.68],[336,6.6],[326,6.64],[308,6.62]];
   for(const[x,te]of eggs)if(t<te){ctx.fillStyle='rgba(255,170,200,.55)';ctx.beginPath();ctx.arc(x,293,7,0,7);ctx.fill();ctx.fillStyle='rgba(255,235,245,.8)';ctx.beginPath();ctx.arc(x-2,290,2,0,7);ctx.fill()}
@@ -348,6 +367,7 @@ function drawCut(){
   if(t>4.4&&t<5){ctx.font='26px Bungee, Impact, sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe14d';ctx.fillText('!',192,250)}
   // bolhas
   for(let i=0;i<12;i++){const y=(H-((t*40+i*53)%H)),x=(i*97)%W;ctx.strokeStyle='rgba(191,239,255,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x+Math.sin(t+i)*4,y,2+i%3,0,7);ctx.stroke()}
+  ctx.restore();
   // texto
   const caps=[[0,2.4,'No fundo do mar gigante, fica o Berço.'],[2.4,4.5,'Ali, um ovinho se mexeu... e nasceu um caramujinho!'],[4.5,8.5,'Mas aí chegaram os tubarões... e devoraram a família dele.'],[8.5,CUT_END,'Agora sozinho, ele vai ter que descobrir seu lugar no mundo.']];
   for(const[a,b,s]of caps)if(t>=a&&t<b){ctx.globalAlpha=clamp(Math.min(t-a,b-t)*3,0,1);ctx.fillStyle='rgba(2,16,24,.7)';ctx.fillRect(0,26,W,34);ctx.font='bold 15px Rubik, sans-serif';ctx.textAlign='center';ctx.fillStyle='#eefaff';ctx.fillText(s,W/2,48);ctx.globalAlpha=1}
